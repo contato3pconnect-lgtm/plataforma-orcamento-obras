@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma Pública de Orçamentação de Obras — SICRO / SINAPI</title>
+  <style>
+    :root {
+      --bg-pagina: #f4f6f9;
+      --bg-cartao: #ffffff;
+      --azul-gov: #0c326f;
+      --azul-destaque: #1351b4;
+      --verde-ok: #168821;
+      --borda: #cbd5e1;
+      --texto-principal: #1e293b;
+      --texto-secundario: #475569;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background-color: var(--bg-pagina); color: var(--texto-principal); line-height: 1.5; }
+
+    /* Cabeçalho Institucional (Padrão Gov.br / e-MAG) */
+    header {
+      background-color: var(--azul-gov);
+      color: #ffffff;
+      padding: 16px 32px;
+      border-bottom: 4px solid #ffcd07;
+    }
+    header .topo-flex {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    header p { margin: 2px 0 0 0; font-size: 12px; color: #dbeafe; }
+    .badge-acesso {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    main { max-width: 1280px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 20px; }
+
+    .cartao {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .cartao h2 {
+      margin: 0 0 14px 0;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--azul-gov);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .grid-contexto {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .campo { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 12px; font-weight: 700; color: var(--texto-secundario); }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--texto-principal);
+      background: #ffffff;
+    }
+    input:focus, select:focus { outline: 2px solid var(--azul-destaque); border-color: var(--azul-destaque); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th {
+      background: #f1f5f9;
+      color: var(--azul-gov);
+      text-align: left;
+      padding: 10px;
+      border-bottom: 2px solid var(--borda);
+      font-size: 12px;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    td input { width: 100%; padding: 6px 8px; font-size: 13px; }
+
+    .barra-acoes {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-calcular { background-color: var(--azul-destaque); color: #ffffff; }
+    .btn-calcular:hover { background-color: var(--azul-gov); }
+    .btn-imprimir { background-color: #ffffff; color: var(--azul-gov); border: 1px solid var(--azul-gov); }
+
+    /* Painel de Resultado Auditável */
+    .resumo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--azul-destaque);
+      padding: 12px;
+      border-radius: 4px;
+    }
+    .kpi.destaque { border-left-color: var(--verde-ok); background: #f0fdf4; }
+    .kpi span { display: block; font-size: 11px; color: var(--texto-secundario); font-weight: 600; }
+    .kpi strong { font-size: 18px; color: var(--texto-principal); }
+
+    .selo-auditoria {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 18px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .selo-auditoria strong { color: #38bdf8; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .cartao { box-shadow: none; border: 1px solid #999; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="topo-flex">
+    <div>
+      <h1>Plataforma Aberta de Engenharia de Custos (SICRO / SINAPI)</h1>
+      <p>Conformidade: Decreto nº 7.983/2013 • Lei nº 14.133/2021 • Manual de Custos DNIT</p>
+    </div>
+    <span class="badge-acesso">Acesso Livre • Motor Decimal Auditável</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. PARÂMETROS DE CONTEXTO E FONTE PRIMÁRIA -->
+  <section class="cartao" aria-labelledby="titulo-contexto">
+    <h2 id="titulo-contexto">1. Seletor de Base Referencial, UF, Data-Base e Fatores (FIC / FIT)</h2>
+    <div class="grid-contexto">
+      <div class="campo">
+        <label for="uf">Unidade da Federação (UF)</label>
+        <select id="uf">
+          <option value="DF" selected>DF — Distrito Federal</option>
+          <option value="GO">GO — Goiás</option>
+          <option value="MG">MG — Minas Gerais</option>
+          <option value="SP">SP — São Paulo</option>
+          <option value="BA">BA — Bahia</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="competencia">Data-Base (Mês/Ano)</label>
+        <input type="month" id="competencia" value="2022-04" />
+      </div>
+      <div class="campo">
+        <label for="regime">Regime Tributário</label>
+        <select id="regime">
+          <option value="DESONERADO" selected>Com Desoneração</option>
+          <option value="ONERADO">Sem Desoneração</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="producao">Produção da Equipe (unid/h)</label>
+        <input type="number" id="producao" step="0.0001" value="70.0000" />
+      </div>
+      <div class="campo">
+        <label for="fic">FIC (Influência de Chuvas)</label>
+        <input type="number" id="fic" step="0.0001" value="1.0400" />
+      </div>
+      <div class="campo">
+        <label for="fit">FIT (Interferência de Tráfego)</label>
+        <input type="number" id="fit" step="0.0001" value="1.0000" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. GRUPO A E GRUPO B -->
+  <section class="cartao" aria-labelledby="titulo-equipe">
+    <h2 id="titulo-equipe">2. Grupo A (Equipamentos — Operativa / Improdutiva) e Grupo B (Mão de Obra)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Grupo</th>
+          <th>Código</th>
+          <th>Descrição</th>
+          <th>Qtd.</th>
+          <th>Util. Operativa</th>
+          <th>Util. Improdutiva</th>
+          <th>Custo Produtivo / Salário (R$/h)</th>
+          <th>Custo Improdutivo (R$/h)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Grupo A</strong></td>
+          <td>E9762</td>
+          <td>Vibroacabadora de asfalto sobre esteiras</td>
+          <td><input type="number" id="eq_qtd" step="0.01" value="1.00" /></td>
+          <td><input type="number" id="eq_op" step="0.01" value="0.71" /></td>
+          <td><input type="number" id="eq_imp" step="0.01" value="0.29" /></td>
+          <td><input type="number" id="eq_cprod" step="0.01" value="242.76" /></td>
+          <td><input type="number" id="eq_cimp" step="0.01" value="48.92" /></td>
+        </tr>
+        <tr>
+          <td><strong>Grupo B</strong></td>
+          <td>P9824</td>
+          <td>Servente</td>
+          <td><input type="number" id="mo_qtd" step="0.01" value="4.00" /></td>
+          <td>—</td>
+          <td>—</td>
+          <td><input type="number" id="mo_sal" step="0.01" value="17.97" /></td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. GRUPOS D, E e F (ATIVIDADES AUXILIARES, TEMPO FIXO E TRANSPORTE DMT) -->
+  <section class="cartao" aria-labelledby="titulo-aux-dmt">
+    <h2 id="titulo-aux-dmt">3. Atividades Auxiliares (Grupo D), Tempo Fixo (Grupo E) e Transporte DMT (Grupo F)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Bloco</th>
+          <th>Código</th>
+          <th>Descrição</th>
+          <th>Coeficiente / Fator</th>
+          <th>Custo Unit. / Tarifas (LN / RP / PV)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Grupo D (Auxiliar)</strong></td>
+          <td>6416078</td>
+          <td>Usinagem de CBUQ — Faixa C (t)</td>
+          <td><input type="number" id="aux_coef" step="0.0001" value="1.0200" /></td>
+          <td><input type="number" id="aux_custo" step="0.01" value="315.40" aria-label="Custo unitário usinagem" /></td>
+        </tr>
+        <tr>
+          <td><strong>Grupo E (Tempo Fixo)</strong></td>
+          <td>6416143</td>
+          <td>Carga, manobra e descarga de mistura betuminosa (t)</td>
+          <td><input type="number" id="tf_coef" step="0.0001" value="1.0200" /></td>
+          <td><input type="number" id="tf_custo" step="0.01" value="4.85" aria-label="Custo unitário tempo fixo" /></td>
+        </tr>
+        <tr>
+          <td><strong>Grupo F (Transporte)</strong></td>
+          <td>5914373</td>
+          <td>Transporte com caminhão basculante 10 m³ (t·km)</td>
+          <td><input type="number" id="tr_fator" step="0.0001" value="1.0200" /></td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="dmt_ln" step="0.001" value="0.010" title="DMT LN (km)" placeholder="LN km" />
+              <input type="number" id="dmt_rp" step="0.001" value="0.000" title="DMT RP (km)" placeholder="RP km" />
+              <input type="number" id="dmt_pv" step="0.001" value="9.293" title="DMT PV (km)" placeholder="PV km" />
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="barra-acoes no-print" style="margin-top: 18px;">
+      <button type="button" class="btn-imprimir" onclick="window.print()">Imprimir / Guardar PDF Auditável</button>
+      <button type="button" class="btn-calcular" onclick="calcularNaApi()">Calcular CPU no Motor Oficial</button>
+    </div>
+  </section>
+
+  <!-- 4. MEMÓRIA DE CÁLCULO E SELO DE AUDITORIA -->
+  <section class="cartao" id="painel-resultado" style="display:none;" aria-live="polite">
+    <h2>4. Demonstrativo Analítico Calculado e Selo de Auditoria (Fonte Primária)</h2>
+    <div class="resumo-grid" id="cards-resumo"></div>
+    <div class="selo-auditoria" id="bloco-selo"></div>
+  </section>
+</main>
+
+<script>
+  async function calcularNaApi() {
+    const payload = {
+      codigo_oficial: "4011353",
+      descricao: "Concreto betuminoso usinado a quente - faixa C",
+      unidade: "t",
+      producao_equipe: document.getElementById("producao").value,
+      fic: document.getElementById("fic").value,
+      fit: document.getElementById("fit").value,
+      fonte: {
+        orgao_emissor: "DNIT - Departamento Nacional de Infraestrutura de Transportes",
+        sigla_base: "SICRO",
+        uf: document.getElementById("uf").value,
+        competencia: document.getElementById("competencia").value,
+        regime_tributario: document.getElementById("regime").value,
+        arquivo_oficial: `SICRO_${document.getElementById("uf").value}_${document.getElementById("competencia").value.replace("-", "_")}_${document.getElementById("regime").value}.7z`,
+        hash_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      grupo_a_equipamentos: [{
+        codigo: "E9762",
+        descricao: "Vibroacabadora de asfalto sobre esteiras",
+        quantidade: document.getElementById("eq_qtd").value,
+        utilizacao_operativa: document.getElementById("eq_op").value,
+        utilizacao_improdutiva: document.getElementById("eq_imp").value,
+        custo_horario_produtivo: document.getElementById("eq_cprod").value,
+        custo_horario_improdutivo: document.getElementById("eq_cimp").value
+      }],
+      grupo_b_mao_de_obra: [{
+        codigo: "P9824",
+        descricao: "Servente",
+        quantidade: document.getElementById("mo_qtd").value,
+        salario_horario: document.getElementById("mo_sal").value
+      }],
+      grupo_d_atividades_auxiliares: [{
+        codigo: "6416078",
+        descricao: "Usinagem de concreto betuminoso a quente - faixa C",
+        unidade: "t",
+        coeficiente: document.getElementById("aux_coef").value,
+        custo_unitario_referencia: document.getElementById("aux_custo").value
+      }],
+      grupo_e_tempo_fixo: [{
+        codigo: "6416143",
+        descricao: "Carga, manobra e descarga de mistura betuminosa",
+        unidade: "t",
+        coeficiente: document.getElementById("tf_coef").value,
+        custo_unitario_referencia: document.getElementById("tf_custo").value
+      }],
+      grupo_f_transportes: [{
+        codigo_servico: "5914373",
+        descricao: "Transporte com caminhão basculante de 10 m³",
+        fator_consumo: document.getElementById("tr_fator").value,
+        dmt_ln_km: document.getElementById("dmt_ln").value,
+        tarifa_ln: "1.8500",
+        dmt_rp_km: document.getElementById("dmt_rp").value,
+        tarifa_rp: "1.4200",
+        dmt_pv_km: document.getElementById("dmt_pv").value,
+        tarifa_pv: "0.9800"
+      }]
+    };
+
+    try {
+      const resposta = await fetch("https://plataforma-orcamento-obras.onrender.com/api/v1/sicro/calcular-cpu", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const dados = await resposta.json();
+      if (!resposta.ok) {
+        alert("Erro de validação: " + dados.detail);
+        return;
+      }
+
+      const r = dados.resumo_grupos;
+      const f = dados.fechamento;
+      const s = dados.selo_auditoria_fonte_primaria;
+
+      document.getElementById("cards-resumo").innerHTML = `
+        <div class="kpi"><span>Grupo A (Equip. Ponderado/h)</span><strong>R$ ${r.grupo_a_horario}</strong></div>
+        <div class="kpi"><span>Grupo B (Mão de Obra/h)</span><strong>R$ ${r.grupo_b_horario}</strong></div>
+        <div class="kpi"><span>Execução c/ FIC e FIT</span><strong>R$ ${r.custo_execucao_com_fic_fit}</strong></div>
+        <div class="kpi"><span>Grupo D (Ativ. Auxiliar)</span><strong>R$ ${r.grupo_d_atividades_auxiliares}</strong></div>
+        <div class="kpi"><span>Grupo E (Tempo Fixo)</span><strong>R$ ${r.grupo_e_tempo_fixo}</strong></div>
+        <div class="kpi"><span>Grupo F (Transporte DMT)</span><strong>R$ ${r.grupo_f_transportes}</strong></div>
+        <div class="kpi destaque"><span>Custo Unitário Analítico (4 casas)</span><strong>R$ ${f.custo_unitario_analitico_4_casas}</strong></div>
+        <div class="kpi destaque"><span>Custo Unitário Planilha (2 casas)</span><strong>R$ ${f.custo_unitario_direto_2_casas}</strong></div>
+      `;
+
+      document.getElementById("bloco-selo").innerHTML = `
+        <strong>SELO DE RASTREABILIDADE E AUDITORIA (FONTE PRIMÁRIA)</strong><br/>
+        Órgão Emissor: ${s.orgao_emissor} | Base: ${s.base} | UF: ${s.uf} | Competência: ${s.competencia} (${s.regime_tributario})<br/>
+        Ficheiro Oficial: ${s.arquivo_oficial} | Versão do Motor: ${s.versao_motor}<br/>
+        Assinatura SHA-256: ${s.hash_sha256}
+      `;
+
+      document.getElementById("painel-resultado").style.display = "block";
+    } catch (erro) {
+      alert("Não foi possível ligar à API em http://127.0.0.1:8000. Verifique se o Uvicorn está ativo no terminal.");
+    }
+  }
+</script>
+</body>
+</html>
